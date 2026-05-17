@@ -1,0 +1,798 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surface Design Console</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  padding: 16px;
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, rgba(175,214,255,0.45), transparent 24%), linear-gradient(180deg, #f7fbff 0%, #eef4ff 55%, #fbfcff 100%);
+  color: #1f3040;
+}
+button, select, input { font: inherit; }
+button { cursor: pointer; }
+.app-shell {
+  max-width: 1600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px;
+  border-radius: 28px;
+  background: rgba(255,255,255,0.92);
+  border: 1px solid rgba(105,147,187,0.14);
+  box-shadow: 0 24px 60px rgba(25,58,97,0.08);
+  backdrop-filter: blur(16px);
+}
+.header-title { display: flex; flex-direction: column; gap: 8px; }
+.title-main {
+  margin: 0;
+  font-size: 1.92rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+.title-sub {
+  margin: 0;
+  color: #526575;
+  font-size: 0.96rem;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(171,214,255,0.26);
+  color: #23609e;
+  border: 1px solid rgba(74,118,168,0.16);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr) minmax(220px, 260px);
+  gap: 18px;
+}
+.app-shell {
+  min-height: calc(100vh - 32px);
+}
+.button-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.panel {
+  padding: 20px;
+  border-radius: 24px;
+  background: rgba(255,255,255,0.88);
+  border: 1px solid rgba(108,144,187,0.12);
+  box-shadow: 0 18px 40px rgba(84,114,145,0.06);
+  backdrop-filter: blur(14px);
+}
+.panel-title {
+  margin: 0 0 18px;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  color: #142434;
+  font-weight: 700;
+}
+.control-group {
+  display: grid;
+  gap: 18px;
+}
+.select-wrap,
+.slider-wrap {
+  display: grid;
+  gap: 10px;
+}
+label {
+  display: block;
+  color: #4f657b;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+small {
+  display: block;
+  margin-top: 4px;
+  color: #6d7b8d;
+  font-size: 0.82rem;
+}
+select,
+input[type=range] {
+  width: 100%;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid rgba(109,144,185,0.18);
+  background: #f5faff;
+  padding: 0 12px;
+  color: #1f3040;
+  outline: none;
+}
+input[type=range] {
+  appearance: none;
+  background: linear-gradient(90deg, #4f7dbf 0%, #d7e3f6 100%);
+  height: 10px;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #5b86c1;
+  box-shadow: 0 4px 10px rgba(34,63,103,0.18);
+}
+input[type=range]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #5b86c1;
+  box-shadow: 0 4px 10px rgba(34,63,103,0.18);
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toggle-switch {
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: #dbe9ff;
+  position: relative;
+  transition: background 0.2s ease;
+}
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(33,61,100,0.18);
+  transition: left 0.2s ease;
+}
+.toggle-switch.active {
+  background: #a3c5ff;
+}
+.toggle-switch.active::after {
+  left: 23px;
+}
+.toggle-switch input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.btn,
+.group-button {
+  width: 100%;
+  border: none;
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-weight: 700;
+  color: #1f3040;
+  background: #f4f8ff;
+  box-shadow: inset 0 0 0 1px rgba(109,144,185,0.12);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.btn:hover,
+.group-button:hover {
+  transform: translateY(-1px);
+  background: #e9f1ff;
+}
+.btn.primary {
+  color: #ffffff;
+  background: #3d70cc;
+  box-shadow: 0 14px 30px rgba(61,112,204,0.18);
+}
+.group-button.active {
+  background: rgba(216,231,255,0.92);
+  color: #1d3350;
+  box-shadow: 0 12px 24px rgba(75,106,153,0.12);
+}
+.viewer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 640px;
+}
+.viewer-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.viewer-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+.viewer-header .meta {
+  margin: 0;
+  color: #586e88;
+  font-size: 0.94rem;
+}
+.canvas-frame {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(244,249,255,0.96), rgba(230,238,251,0.98));
+  border: 1px solid rgba(127,166,210,0.16);
+  box-shadow: 0 30px 64px rgba(74,108,150,0.08);
+}
+#viewer {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.telemetry-list {
+  display: grid;
+  gap: 12px;
+}
+.telemetry-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(245,249,255,0.92);
+  border: 1px solid rgba(118,150,195,0.16);
+  color: #2c4157;
+  font-size: 0.92rem;
+}
+.telemetry-item span {
+  color: #5e758c;
+}
+.small-note {
+  color: #5e7588;
+  font-size: 0.88rem;
+}
+@media (max-width: 1180px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .telemetry { order: 3; }
+  .viewer-panel { min-height: 540px; }
+}
+@media (max-width: 760px) {
+  body { padding: 12px; }
+  .header, .panel { padding: 18px; }
+  .main-grid { gap: 14px; }
+  .viewer-panel { min-height: 420px; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="header">
+    <div class="header-title">
+      <p class="title-main">Surface Design Console</p>
+      <p class="title-sub">Bright scientific surface gallery and interactive 3D viewer.</p>
+    </div>
+    <div class="badge">Live parametric rendering</div>
+  </header>
+  <div class="main-grid">
+    <aside class="panel controls">
+      <h3 class="panel-title">Controls</h3>
+      <div class="control-group">
+        <div class="select-wrap">
+          <label for="surfaceSelect">Surface</label>
+          <select id="surfaceSelect"></select>
+        </div>
+        <div class="select-wrap">
+          <label for="renderModeSelect">Render Mode</label>
+          <select id="renderModeSelect">
+            <option value="Solid">Solid</option>
+            <option value="Wireframe">Wireframe</option>
+            <option value="Blueprint">Blueprint</option>
+            <option value="Heatmap">Heatmap</option>
+          </select>
+        </div>
+        <div class="slider-wrap">
+          <div class="control-row">
+            <div>
+              <label for="amplitudeRange">Amplitude</label>
+              <small id="amplitudeLabel">1.00</small>
+            </div>
+          </div>
+          <input id="amplitudeRange" type="range" min="0.4" max="1.6" step="0.02" value="1.0">
+        </div>
+        <div class="slider-wrap">
+          <div class="control-row">
+            <div>
+              <label for="frequencyRange">Frequency</label>
+              <small id="frequencyLabel">1.00</small>
+            </div>
+          </div>
+          <input id="frequencyRange" type="range" min="0.5" max="3.0" step="0.05" value="1.0">
+        </div>
+        <div class="slider-wrap">
+          <div class="control-row">
+            <div>
+              <label for="densityRange">Mesh Density</label>
+              <small id="densityLabel">32</small>
+            </div>
+          </div>
+          <input id="densityRange" type="range" min="18" max="48" step="2" value="32">
+        </div>
+        <div class="slider-wrap">
+          <div class="control-row">
+            <div>
+              <label for="heightRange">Height Scale</label>
+              <small id="heightLabel">1.00</small>
+            </div>
+          </div>
+          <input id="heightRange" type="range" min="0.3" max="1.8" step="0.02" value="1.0">
+        </div>
+        <div class="slider-wrap">
+          <div class="control-row">
+            <div>
+              <label for="speedRange">Auto-Rotate Speed</label>
+              <small id="speedLabel">1.00</small>
+            </div>
+          </div>
+          <input id="speedRange" type="range" min="0.2" max="2.2" step="0.05" value="1.0">
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-switch" id="autoRotateSwitch">
+            <input type="checkbox" id="autoRotateCheckbox" checked>
+          </label>
+          <div>
+            <label for="autoRotateCheckbox">Auto rotate</label>
+          </div>
+        </div>
+        <button class="btn primary" id="resetButton">Reset View</button>
+      </div>
+    </aside>
+    <section class="viewer-panel">
+      <div class="viewer-header">
+        <div>
+          <h2 id="viewerTitle">3D Surface Viewer</h2>
+          <p class="meta" id="viewerEquation">Use controls to explore the surface.</p>
+        </div>
+        <div class="meta" id="renderCaption">Mode: Solid</div>
+      </div>
+      <div class="canvas-frame">
+        <canvas id="viewer" aria-label="3D surface viewer"></canvas>
+      </div>
+    </section>
+    <aside class="panel telemetry">
+      <h3 class="panel-title">Telemetry</h3>
+      <div class="telemetry-list">
+        <div class="telemetry-item"><span>Surface</span><strong id="teleSurface">Ellipsoid</strong></div>
+        <div class="telemetry-item"><span>Equation</span><strong id="teleEquation">x²/4 + y²/2 + z² = 1</strong></div>
+        <div class="telemetry-item"><span>Type</span><strong id="teleType">Closed Quadric</strong></div>
+        <div class="telemetry-item"><span>Max Z</span><strong id="teleMaxZ">0.8</strong></div>
+        <div class="telemetry-item"><span>Min Z</span><strong id="teleMinZ">-0.8</strong></div>
+        <div class="telemetry-item"><span>Vertices</span><strong id="teleVertices">0</strong></div>
+        <div class="telemetry-item"><span>Triangles</span><strong id="teleFaces">0</strong></div>
+        <div class="telemetry-item"><span>Render Mode</span><strong id="teleMode">Solid</strong></div>
+        <div class="telemetry-item"><span>Zoom</span><strong id="teleZoom">1.10</strong></div>
+        <div class="telemetry-item"><span>Rotate X</span><strong id="teleRx">24°</strong></div>
+        <div class="telemetry-item"><span>Rotate Y</span><strong id="teleRy">-28°</strong></div>
+        <div class="telemetry-item"><span>FPS</span><strong id="teleFPS">0</strong></div>
+      </div>
+    </aside>
+  </div>
+<script>
+const surfaces = [
+  { name: 'Ellipsoid', equation: 'x²/4 + y²/2 + z² = 1', type: 'Closed Quadric', group: 'Quadrics',
+    uRange: [-1.3, 1.3], vRange: [0, Math.PI * 2], build: (u,v,{amplitude,heightScale}) => [2 * amplitude * Math.cos(u) * Math.cos(v), 1.3 * Math.cos(u) * Math.sin(v), 0.85 * Math.sin(u) * heightScale] },
+  { name: 'Elliptic Paraboloid', equation: 'z = x²/4 + y²/2', type: 'Paraboloid', group: 'Quadrics',
+    uRange: [-2.2, 2.2], vRange: [-2.2, 2.2], build: (u,v,{amplitude,heightScale}) => [u, v, 0.18 * (u * u / 2 + v * v) * amplitude * heightScale] },
+  { name: 'Hyperbolic Paraboloid', equation: 'z = x²/4 - y²/2', type: 'Saddle Surface', group: 'Quadrics',
+    uRange: [-2.2, 2.2], vRange: [-2.2, 2.2], build: (u,v,{amplitude,heightScale}) => [u, v, 0.18 * (u * u / 2 - v * v) * amplitude * heightScale] },
+  { name: 'Cone', equation: 'z = √(x² + y²)', type: 'Cone', group: 'Cylinders & Cones',
+    uRange: [0.12, 1.5], vRange: [0, Math.PI * 2], build: (u,v,{amplitude,heightScale}) => {
+      const r = u * 1.2 * amplitude;
+      return [r * Math.cos(v), r * Math.sin(v), u * heightScale * 1.1];
+    }},
+  { name: 'Hyperboloid of 1 Sheet', equation: 'x² + y² - z² = 1', type: 'Ruled Surface', group: 'Quadrics',
+    uRange: [-1.3, 1.3], vRange: [0, Math.PI * 2], build: (u,v,{amplitude,heightScale}) => {
+      const a = Math.cosh(u) * 0.85;
+      return [a * Math.cos(v) * amplitude, a * Math.sin(v) * amplitude, Math.sinh(u) * 0.75 * heightScale];
+    }},
+  { name: 'Hyperboloid of 2 Sheets', equation: '-x² - y² + z² = 1', type: 'Ruled Surface', group: 'Quadrics',
+    uRange: [-1.5, 1.5], vRange: [0, Math.PI * 2], build: (u,v,{amplitude,heightScale}) => {
+      const radius = Math.sinh(Math.abs(u)) * 0.9 + 0.6;
+      const sign = u >= 0 ? 1 : -1;
+      return [radius * Math.cos(v) * amplitude, radius * Math.sin(v) * amplitude, Math.cosh(Math.abs(u)) * 0.9 * heightScale * sign];
+    }},
+  { name: 'Elliptic Cylinder', equation: 'x²/4 + y² = 1', type: 'Cylinder', group: 'Cylinders & Cones',
+    uRange: [-2, 2], vRange: [0, Math.PI * 2], build: (u,v,{amplitude,heightScale}) => [2 * amplitude * Math.cos(v), 1.2 * Math.sin(v), u * heightScale] },
+  { name: 'Hyperbolic Cylinder', equation: 'x² - y² = 1', type: 'Cylinder', group: 'Cylinders & Cones',
+    uRange: [-1.2, 1.2], vRange: [0.2, Math.PI * 2 - 0.2], build: (u,v,{amplitude,heightScale}) => {
+      const x = Math.cosh(u) * 1.1 * amplitude;
+      const y = Math.sinh(u) * 0.8;
+      return [x * Math.cos(v), x * Math.sin(v), y * heightScale];
+    }},
+  { name: 'Parabolic Cylinder', equation: 'y = x²', type: 'Cylinder', group: 'Cylinders & Cones',
+    uRange: [-2.2, 2.2], vRange: [-1.5, 1.5], build: (u,v,{amplitude,heightScale}) => [u, 0.3 * u * u * amplitude, v * heightScale] },
+  { name: 'Sine Wave Surface', equation: 'z = sin(x)·cos(y)', type: 'Wave', group: 'Waves & Fields',
+    uRange: [-3.2, 3.2], vRange: [-3.2, 3.2], build: (u,v,{amplitude,frequency,heightScale}) => [u, v, amplitude * 0.3 * Math.sin(frequency * u) * Math.cos(frequency * v) * heightScale] },
+  { name: 'Gaussian Hill', equation: 'z = e^{-0.5(x²+y²)}', type: 'Hill', group: 'Waves & Fields',
+    uRange: [-3.2, 3.2], vRange: [-3.2, 3.2], build: (u,v,{heightScale}) => [u, v, 0.7 * Math.exp(-0.35 * (u * u + v * v)) * heightScale] },
+  { name: 'Ripple Surface', equation: 'z = sin(f·r)/(1 + 0.35r)', type: 'Wave', group: 'Waves & Fields',
+    uRange: [-3.2, 3.2], vRange: [-3.2, 3.2], build: (u,v,{amplitude,frequency,heightScale}) => {
+      const r = Math.sqrt(u * u + v * v) + 0.01;
+      return [u, v, amplitude * 0.55 * Math.sin(frequency * r) / (1 + 0.35 * r) * heightScale];
+    }},
+  { name: 'Torus', equation: '(R + r cos φ)cos θ', type: 'Torus', group: 'Geometry',
+    uRange: [0, Math.PI * 2], vRange: [0, Math.PI * 2], build: (u,v,{amplitude,heightScale}) => {
+      const R = 1.6, r = 0.55;
+      return [(R + r * Math.cos(u)) * Math.cos(v) * amplitude, (R + r * Math.cos(u)) * Math.sin(v) * amplitude, Math.sin(u) * r * heightScale];
+    }},
+  { name: 'Möbius Strip', equation: 'x = (1 + v cos(u/2))cos u', type: 'Nonorientable', group: 'Geometry',
+    uRange: [0, Math.PI * 2], vRange: [-0.8, 0.8], build: (u,v,{amplitude,heightScale}) => {
+      const width = 1 + v * Math.cos(u * 0.5);
+      return [width * Math.cos(u) * amplitude, width * Math.sin(u) * amplitude, Math.sin(u * 0.5) * v * 1.2 * heightScale];
+    }},
+  { name: 'Helicoid', equation: 'x = u cos v, z = 0.4 v', type: 'Ruled Surface', group: 'Geometry',
+    uRange: [-1.4, 1.4], vRange: [-4.5, 4.5], build: (u,v,{amplitude,heightScale}) => [u * Math.cos(v) * amplitude, u * Math.sin(v) * amplitude, 0.18 * v * heightScale] },
+  { name: 'Catenoid', equation: 'x = cosh u cos v', type: 'Minimal Surface', group: 'Geometry',
+    uRange: [-1.2, 1.2], vRange: [0, Math.PI * 2], build: (u,v,{amplitude,heightScale}) => [Math.cosh(u) * Math.cos(v) * amplitude, Math.cosh(u) * Math.sin(v) * amplitude, u * heightScale] },
+  { name: 'Turbine Blade', equation: 'z = sin(x)e^{-0.12 y²}', type: 'Engineering', group: 'Engineering',
+    uRange: [-3, 3], vRange: [-1.6, 1.6], build: (u,v,{amplitude,heightScale}) => [u, v, 0.35 * Math.sin(1.8 * u) * Math.exp(-0.2 * v * v) * amplitude * heightScale] },
+  { name: 'Pressure Membrane', equation: 'z = e^{-0.3r²} + 0.2 sin 4x sin 4y', type: 'Engineering', group: 'Engineering',
+    uRange: [-3.2, 3.2], vRange: [-3.2, 3.2], build: (u,v,{amplitude,heightScale}) => [u, v, (0.45 * Math.exp(-0.28 * (u * u + v * v)) + 0.12 * Math.sin(4 * u) * Math.sin(4 * v) * amplitude) * heightScale] },
+  { name: 'Topographic Surface', equation: 'z = 0.25 sin 2x + 0.15 cos 1.5y', type: 'Field', group: 'Engineering',
+    uRange: [-3.2, 3.2], vRange: [-3.2, 3.2], build: (u,v,{amplitude,heightScale}) => [u, v, (0.25 * Math.sin(2 * u) + 0.15 * Math.cos(1.5 * v) + 0.08 * Math.sin(u * v * 0.6) * amplitude) * heightScale] },
+  { name: 'Radar Surface', equation: 'z = sin 6x cos 6y / (1 + 0.5r²)', type: 'Field', group: 'Engineering',
+    uRange: [-3.2, 3.2], vRange: [-3.2, 3.2], build: (u,v,{amplitude,heightScale}) => [u, v, 0.35 * Math.sin(6 * u) * Math.cos(6 * v) / (1 + 0.3 * (u * u + v * v)) * amplitude * heightScale] },
+  { name: 'Mechanical Deformation', equation: 'z = (x² - y²) cos 1.5x', type: 'Engineering', group: 'Engineering',
+    uRange: [-2.5, 2.5], vRange: [-2.5, 2.5], build: (u,v,{amplitude,heightScale}) => [u, v, 0.2 * ((u * u - v * v) * Math.cos(1.5 * u)) * amplitude * heightScale] }
+];
+const state = {
+  surfaceIndex: 0,
+  renderMode: 'Solid',
+  amplitude: 1,
+  frequency: 1,
+  meshDensity: 32,
+  heightScale: 1,
+  rotationSpeed: 1,
+  autoRotate: true,
+  autoRotatePaused: false,
+  zoom: 1.1,
+  rotationX: 24,
+  rotationY: -28,
+  mouseDown: false,
+  pointerStart: null,
+  lastFrameTime: performance.now(),
+  fps: 0,
+  mesh: null
+};
+const ids = {
+  surfaceSelect: document.getElementById('surfaceSelect'),
+  renderModeSelect: document.getElementById('renderModeSelect'),
+  amplitudeRange: document.getElementById('amplitudeRange'),
+  frequencyRange: document.getElementById('frequencyRange'),
+  densityRange: document.getElementById('densityRange'),
+  heightRange: document.getElementById('heightRange'),
+  speedRange: document.getElementById('speedRange'),
+  autoRotateCheckbox: document.getElementById('autoRotateCheckbox'),
+  autoRotateSwitch: document.getElementById('autoRotateSwitch'),
+  resetButton: document.getElementById('resetButton'),
+  viewer: document.getElementById('viewer'),
+  viewerTitle: document.getElementById('viewerTitle'),
+  viewerEquation: document.getElementById('viewerEquation'),
+  renderCaption: document.getElementById('renderCaption'),
+  teleSurface: document.getElementById('teleSurface'),
+  teleEquation: document.getElementById('teleEquation'),
+  teleType: document.getElementById('teleType'),
+  teleMaxZ: document.getElementById('teleMaxZ'),
+  teleMinZ: document.getElementById('teleMinZ'),
+  teleVertices: document.getElementById('teleVertices'),
+  teleFaces: document.getElementById('teleFaces'),
+  teleMode: document.getElementById('teleMode'),
+  teleZoom: document.getElementById('teleZoom'),
+  teleRx: document.getElementById('teleRx'),
+  teleRy: document.getElementById('teleRy'),
+  teleFPS: document.getElementById('teleFPS'),
+  amplitudeLabel: document.getElementById('amplitudeLabel'),
+  frequencyLabel: document.getElementById('frequencyLabel'),
+  densityLabel: document.getElementById('densityLabel'),
+  heightLabel: document.getElementById('heightLabel'),
+  speedLabel: document.getElementById('speedLabel')
+};
+const viewerCtx = ids.viewer.getContext('2d');
+function clamp(value, min, max) { return Math.min(Math.max(value, min), max); }
+function setHighDpiCanvas(canvas, ctx) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function populateControls() {
+  surfaces.forEach((surface, index) => {
+    const option = document.createElement('option');
+    option.value = index;
+    option.textContent = surface.name;
+    ids.surfaceSelect.append(option);
+  });
+  ids.surfaceSelect.value = state.surfaceIndex;
+  ids.renderModeSelect.value = state.renderMode;
+}
+function buildMesh(surface, density) {
+  const u0 = surface.uRange[0];
+  const u1 = surface.uRange[1];
+  const v0 = surface.vRange[0];
+  const v1 = surface.vRange[1];
+  const rows = density;
+  const cols = density;
+  const vertices = [];
+  const faces = [];
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  const params = { amplitude: state.amplitude, frequency: state.frequency, heightScale: state.heightScale };
+  for (let i = 0; i <= rows; i += 1) {
+    const u = u0 + (u1 - u0) * (i / rows);
+    for (let j = 0; j <= cols; j += 1) {
+      const v = v0 + (v1 - v0) * (j / cols);
+      const point = surface.build(u, v, params);
+      vertices.push({ x: point[0], y: point[1], z: point[2] });
+      minZ = Math.min(minZ, point[2]);
+      maxZ = Math.max(maxZ, point[2]);
+    }
+  }
+  for (let i = 0; i < rows; i += 1) {
+    for (let j = 0; j < cols; j += 1) {
+      const a = i * (cols + 1) + j;
+      const b = a + 1;
+      const c = a + cols + 1;
+      const d = c + 1;
+      faces.push([a, c, b]);
+      faces.push([b, c, d]);
+    }
+  }
+  return { vertices, faces, minZ, maxZ };
+}
+function updateMesh() {
+  state.mesh = buildMesh(surfaces[state.surfaceIndex], state.meshDensity);
+  updateTelemetry();
+}
+function easeColor(z, minZ, maxZ) {
+  const t = (z - minZ) / Math.max(0.0001, maxZ - minZ);
+  const r = Math.round(120 + 120 * t);
+  const g = Math.round(170 - 80 * t);
+  const b = Math.round(220 - 120 * t);
+  return `rgb(${r},${g},${b})`;
+}
+function drawMesh(ctx, mesh, width, height, options = {}) {
+  const projected = [];
+  const cx = width * 0.5;
+  const cy = height * 0.52;
+  const rotX = state.rotationX * Math.PI / 180;
+  const rotY = state.rotationY * Math.PI / 180;
+  const cosX = Math.cos(rotX);
+  const sinX = Math.sin(rotX);
+  const cosY = Math.cos(rotY);
+  const sinY = Math.sin(rotY);
+  const zoom = options.zoom || state.zoom;
+  const distance = 6.2 / zoom;
+  const scale = Math.min(width, height) * 0.12 * zoom;
+  for (let i = 0; i < mesh.vertices.length; i += 1) {
+    const v = mesh.vertices[i];
+    const x = v.x;
+    const y = v.y;
+    const z = v.z;
+    const x1 = x * cosY + z * sinY;
+    const z1 = -x * sinY + z * cosY;
+    const y1 = y * cosX - z1 * sinX;
+    const z2 = Math.max(0.35, y * sinX + z1 * cosX + distance);
+    projected.push({ x: cx + x1 * scale / z2, y: cy + y1 * scale / z2, z: z2, worldZ: v.z, x3: x1, y3: y1, z3: z2 });
+  }
+  const sortedFaces = mesh.faces.map(face => ({ face, zAvg: (projected[face[0]].z + projected[face[1]].z + projected[face[2]].z) / 3 }));
+  sortedFaces.sort((a, b) => b.zAvg - a.zAvg);
+  for (const entry of sortedFaces) {
+    const [i0, i1, i2] = entry.face;
+    const a = projected[i0];
+    const b = projected[i1];
+    const c = projected[i2];
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.closePath();
+    if (options.mode === 'Heatmap') {
+      ctx.fillStyle = easeColor((a.worldZ + b.worldZ + c.worldZ) / 3, mesh.minZ, mesh.maxZ);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(40,68,106,0.18)';
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    } else if (options.mode === 'Blueprint') {
+      ctx.fillStyle = 'rgba(230,241,255,0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(70,102,147,0.55)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    } else if (options.mode === 'Wireframe') {
+      ctx.strokeStyle = 'rgba(35,64,112,0.72)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    } else {
+      const dx1 = b.x - a.x;
+      const dy1 = b.y - a.y;
+      const dz1 = b.z - a.z;
+      const dx2 = c.x - a.x;
+      const dy2 = c.y - a.y;
+      const dz2 = c.z - a.z;
+      const nx = dy1 * dz2 - dz1 * dy2;
+      const ny = dz1 * dx2 - dx1 * dz2;
+      const nz = dx1 * dy2 - dy1 * dx2;
+      const brightness = clamp(0.38 + 0.62 * Math.abs(nz) / Math.sqrt(nx * nx + ny * ny + nz * nz + 1e-6), 0, 1);
+      const base = 220 - 80 * brightness;
+      ctx.fillStyle = `rgb(${base}, ${base + 15}, 255)`;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(72,98,156,0.3)';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+  }
+}
+function renderMain() {
+  const rect = ids.viewer.getBoundingClientRect();
+  setHighDpiCanvas(ids.viewer, viewerCtx);
+  viewerCtx.clearRect(0, 0, rect.width, rect.height);
+  viewerCtx.fillStyle = 'rgba(246,250,255,0.98)';
+  viewerCtx.fillRect(0, 0, rect.width, rect.height);
+  if (state.mesh) {
+    drawMesh(viewerCtx, state.mesh, rect.width, rect.height, { mode: state.renderMode });
+  }
+}
+function updateTelemetry() {
+  const mesh = state.mesh;
+  const surface = surfaces[state.surfaceIndex];
+  ids.viewerTitle.textContent = surface.name;
+  ids.viewerEquation.textContent = surface.equation;
+  ids.renderCaption.textContent = `Mode: ${state.renderMode}`;
+  ids.teleSurface.textContent = surface.name;
+  ids.teleEquation.textContent = surface.equation;
+  ids.teleType.textContent = surface.type;
+  ids.teleMaxZ.textContent = mesh ? mesh.maxZ.toFixed(2) : '0.00';
+  ids.teleMinZ.textContent = mesh ? mesh.minZ.toFixed(2) : '0.00';
+  ids.teleVertices.textContent = mesh ? mesh.vertices.length : '0';
+  ids.teleFaces.textContent = mesh ? mesh.faces.length : '0';
+  ids.teleMode.textContent = state.renderMode;
+  ids.teleZoom.textContent = state.zoom.toFixed(2);
+  ids.teleRx.textContent = `${state.rotationX.toFixed(0)}°`;
+  ids.teleRy.textContent = `${(state.rotationY % 360).toFixed(0)}°`;
+  ids.teleFPS.textContent = state.fps.toFixed(0);
+  ids.amplitudeLabel.textContent = state.amplitude.toFixed(2);
+  ids.frequencyLabel.textContent = state.frequency.toFixed(2);
+  ids.densityLabel.textContent = state.meshDensity;
+  ids.heightLabel.textContent = state.heightScale.toFixed(2);
+  ids.speedLabel.textContent = state.rotationSpeed.toFixed(2);
+  ids.autoRotateSwitch.classList.toggle('active', state.autoRotate);
+  ids.autoRotateCheckbox.checked = state.autoRotate;
+}
+function updateStateFromControls() {
+  state.renderMode = ids.renderModeSelect.value;
+  state.amplitude = parseFloat(ids.amplitudeRange.value);
+  state.frequency = parseFloat(ids.frequencyRange.value);
+  state.meshDensity = parseInt(ids.densityRange.value, 10);
+  state.heightScale = parseFloat(ids.heightRange.value);
+  state.rotationSpeed = parseFloat(ids.speedRange.value);
+  state.autoRotate = ids.autoRotateCheckbox.checked;
+}
+function resetView() {
+  state.rotationX = 24;
+  state.rotationY = -28;
+  state.zoom = 1.1;
+  state.autoRotatePaused = false;
+  updateTelemetry();
+}
+function attachEvents() {
+  ids.surfaceSelect.addEventListener('change', () => {
+    state.surfaceIndex = parseInt(ids.surfaceSelect.value, 10);
+    updateMesh();
+  });
+  ids.renderModeSelect.addEventListener('change', () => {
+    state.renderMode = ids.renderModeSelect.value;
+    updateTelemetry();
+  });
+  ['amplitudeRange', 'frequencyRange', 'densityRange', 'heightRange', 'speedRange'].forEach(id => {
+    ids[id].addEventListener('input', () => {
+      updateStateFromControls();
+      updateTelemetry();
+      if (id === 'densityRange' || id === 'heightRange' || id === 'amplitudeRange' || id === 'frequencyRange') {
+        updateMesh();
+      }
+    });
+  });
+  ids.autoRotateCheckbox.addEventListener('change', () => {
+    state.autoRotate = ids.autoRotateCheckbox.checked;
+    state.autoRotatePaused = !state.autoRotate;
+    updateTelemetry();
+  });
+  ids.resetButton.addEventListener('click', resetView);
+  ids.viewer.addEventListener('pointerdown', event => {
+    state.mouseDown = true;
+    state.pointerStart = { x: event.clientX, y: event.clientY, rotationX: state.rotationX, rotationY: state.rotationY };
+    state.autoRotatePaused = true;
+    ids.viewer.setPointerCapture(event.pointerId);
+  });
+  ids.viewer.addEventListener('pointermove', event => {
+    if (!state.mouseDown || !state.pointerStart) return;
+    const dx = event.clientX - state.pointerStart.x;
+    const dy = event.clientY - state.pointerStart.y;
+    state.rotationY = state.pointerStart.rotationY + dx * 0.3;
+    state.rotationX = clamp(state.pointerStart.rotationX + dy * 0.25, -80, 80);
+    updateTelemetry();
+  });
+  ids.viewer.addEventListener('pointerup', () => {
+    state.mouseDown = false;
+    state.pointerStart = null;
+    if (state.autoRotate) state.autoRotatePaused = false;
+  });
+  ids.viewer.addEventListener('pointerleave', () => {
+    if (state.mouseDown) {
+      state.mouseDown = false;
+      state.pointerStart = null;
+      if (state.autoRotate) state.autoRotatePaused = false;
+    }
+  });
+  ids.viewer.addEventListener('wheel', event => {
+    event.preventDefault();
+    state.zoom = clamp(state.zoom - event.deltaY * 0.0018, 0.65, 2.4);
+    updateTelemetry();
+  }, { passive: false });
+  ids.viewer.addEventListener('dblclick', resetView);
+  window.addEventListener('keydown', event => {
+    if (event.code === 'KeyR') resetView();
+    if (event.code === 'Space') {
+      event.preventDefault();
+      state.autoRotate = !state.autoRotate;
+      state.autoRotatePaused = !state.autoRotate;
+      updateTelemetry();
+    }
+  });
+  window.addEventListener('resize', () => {
+    setHighDpiCanvas(ids.viewer, viewerCtx);
+  });
+}
+function animate(now) {
+  const delta = (now - state.lastFrameTime) / 1000;
+  state.lastFrameTime = now;
+  if (state.autoRotate && !state.autoRotatePaused && !state.mouseDown) {
+    state.rotationY += delta * state.rotationSpeed * 18;
+  }
+  state.fps = 1 / Math.max(delta, 1 / 120);
+  updateTelemetry();
+  renderMain();
+  requestAnimationFrame(animate);
+}
+function start() {
+  populateControls();
+  updateStateFromControls();
+  updateMesh();
+  attachEvents();
+  renderMain();
+  requestAnimationFrame(animate);
+}
+start();
+</script>
+</body>
+</html>
